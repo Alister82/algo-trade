@@ -1,0 +1,69 @@
+# ── Node / React Frontend ──────────────────────────
+node_modules/
+dist/
+build/
+.env.local
+.env.development.local
+.env.test.local
+.env.production.local
+npm-debug.log*
+yarn-debug.log*
+yarn-error.log*
+
+# ── Python / FastAPI Backend ───────────────────────
+__pycache__/
+*.py[cod]
+*$py.class
+*.so
+.Python
+build/
+develop-eggs/
+dist/
+downloads/
+eggs/
+.eggs/
+lib/
+lib64/
+parts/
+sdist/
+var/
+wheels/
+share/python-wheels/
+*.egg-info/
+.installed.cfg
+*.egg
+MANIFEST
+
+# ── Virtual Environments ───────────────────────────
+.venv/
+venv/
+ENV/
+env/
+env.bak/
+venv.bak/
+
+# ── Database & Storage ─────────────────────────────
+*.db
+*.sqlite
+*.sqlite3
+backend/algotrade.db
+backend/algotrade.db-journal
+
+# ── Machine Learning Weights ───────────────────────
+*.pt
+*.pth
+*.zip
+backend/models/saved/lstm_model.pt
+backend/models/saved/ppo_agent.zip
+
+# ── Environment Variables ──────────────────────────
+.env
+!.env.example
+backend/.env
+!backend/.env.example
+
+# ── IDEs & OS ──────────────────────────────────────
+.vscode/
+.idea/
+.DS_Store
+Thumbs.db

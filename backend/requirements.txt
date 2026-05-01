@@ -1,0 +1,34 @@
+# ── Web Framework ──────────────────────────────────────────────
+fastapi>=0.110.0
+uvicorn[standard]>=0.29.0
+python-dotenv>=1.0.0
+pydantic>=2.0.0
+pydantic-settings>=2.0.0
+
+# ── Database ───────────────────────────────────────────────────
+sqlalchemy>=2.0.0
+aiosqlite>=0.20.0
+
+# ── Data & Analysis ────────────────────────────────────────────
+numpy>=1.26.0
+pandas>=2.1.0
+yfinance>=0.2.36
+pandas-ta-classic>=0.3.14
+scikit-learn>=1.4.0
+
+# ── Machine Learning ───────────────────────────────────────────
+# Install PyTorch separately from https://pytorch.org (choose your CUDA version)
+# CPU-only install (run this in terminal first):
+#   pip install torch torchvision torchaudio --index-url https://download.pytorch.org/whl/cpu
+torch>=2.1.0
+stable-baselines3>=2.2.0
+gymnasium>=0.29.0
+
+# ── NLP / Sentiment ────────────────────────────────────────────
+transformers>=4.37.0
+vaderSentiment>=3.3.2
+
+# ── Utilities ──────────────────────────────────────────────────
+httpx>=0.27.0
+aiohttp>=3.9.0
+websockets>=12.0
