@@ -9,7 +9,11 @@ import {
   CheckCircle, XCircle, Clock, Target, DollarSign,
   ArrowUpRight, ArrowDownRight, RefreshCw, Eye, EyeOff
 } from 'lucide-react'
-import { generateOHLCV, generateEquityCurve, generateSignal, useLivePrices, SYMBOLS, fmt } from '../utils/mockData'
+import { useWsEvent } from '../hooks/useWebSocket'
+import { usePortfolio } from '../hooks/usePortfolio'
+import { api } from '../services/api'
+import TradingUniverse from '../components/dashboard/TradingUniverse'
+import { useLivePrices, SYMBOLS, fmt } from '../utils/mockData'
 
 // ── Custom tooltip ──────────────────────────────────────────────
 function ChartTooltip({ active, payload, label }) {
@@ -108,13 +112,7 @@ function RiskGauge({ label, value, max, color, warning = 70, danger = 90 }) {
 }
 
 // ── Open positions table ─────────────────────────────────────────
-function PositionsTable({ prices }) {
-  const [positions] = useState([
-    { id: 1, symbol: 'AAPL', direction: 'BUY', qty: 50, entry: 186.20, sl: 182.50, tp: 194.00 },
-    { id: 2, symbol: 'EUR/USD', direction: 'SELL', qty: 10000, entry: 1.0865, sl: 1.0920, tp: 1.0780 },
-    { id: 3, symbol: 'NVDA', direction: 'BUY', qty: 15, entry: 862.40, sl: 840.00, tp: 910.00 },
-  ])
-
+function PositionsTable({ prices, positions }) {
   return (
     <div className="table-wrap">
       <table className="data-table">
@@ -126,6 +124,9 @@ function PositionsTable({ prices }) {
           </tr>
         </thead>
         <tbody>
+          {positions.length === 0 && (
+            <tr><td colSpan="9" style={{ textAlign: 'center', color: 'var(--text-muted)', padding: '20px' }}>No open positions</td></tr>
+          )}
           {positions.map(pos => {
             const current = prices[pos.symbol]?.price ?? pos.entry
             const pnl = pos.direction === 'BUY'
@@ -157,39 +158,49 @@ function PositionsTable({ prices }) {
 
 // ── Main Overview Page ──────────────────────────────────────────
 export default function Overview() {
-  const [chartData, setChartData] = useState(() => generateOHLCV(80, 185))
-  const [equityData] = useState(() => generateEquityCurve(90))
-  const [signals, setSignals] = useState(() => Array.from({ length: 8 }, () => generateSignal()))
+  const [chartData, setChartData] = useState([])
+  const [equityData] = useState([]) // Placeholder, no endpoint for history yet
+  const [signals, setSignals] = useState([])
   const [newSignalId, setNewSignalId] = useState(null)
+  
+  const { portfolio, positions } = usePortfolio()
   const prices = useLivePrices(SYMBOLS)
 
-  // Live chart updates
+  // Fetch initial OHLCV for chart
   useEffect(() => {
-    const t = setInterval(() => {
+    api.getOHLCV('AAPL', 80).then(res => {
+      if (res.bars) {
+        setChartData(res.bars.map(b => ({
+          time: new Date(b.timestamp).toLocaleTimeString('en-US', { hour12: false, hour: '2-digit', minute: '2-digit' }),
+          price: b.close,
+          close: b.close
+        })))
+      }
+    }).catch(console.error)
+  }, [])
+
+  // Live prices update chart
+  useWsEvent('prices', (data) => {
+    if (data.AAPL) {
       setChartData(prev => {
+        if (!prev.length) return prev
         const last = prev[prev.length - 1]
-        const newPrice = +(last.price * (1 + (Math.random() - 0.49) * 0.004)).toFixed(2)
         const newCandle = {
           ...last,
           time: new Date().toLocaleTimeString('en-US', { hour12: false, hour: '2-digit', minute: '2-digit' }),
-          price: newPrice,
-          close: newPrice,
+          price: data.AAPL,
+          close: data.AAPL,
         }
         return [...prev.slice(-79), newCandle]
       })
-    }, 2500)
-    return () => clearInterval(t)
+    }
   }, [])
 
-  // Live signals
-  useEffect(() => {
-    const t = setInterval(() => {
-      const sig = generateSignal()
-      setSignals(prev => [sig, ...prev.slice(0, 19)])
-      setNewSignalId(sig.id)
-      setTimeout(() => setNewSignalId(null), 1200)
-    }, 4500)
-    return () => clearInterval(t)
+  // Live signals feed
+  useWsEvent('signal', (data) => {
+    setSignals(prev => [data, ...prev.slice(0, 19)])
+    setNewSignalId(data.id)
+    setTimeout(() => setNewSignalId(null), 1200)
   }, [])
 
   const latestPrice = chartData[chartData.length - 1]?.price ?? 0
@@ -208,15 +219,15 @@ export default function Overview() {
           </div>
           <div style={{ display: 'flex', gap: '10px' }}>
             <span className="badge badge-paper">Paper Mode</span>
-            <span className="badge badge-live">3 Positions Open</span>
+            <span className="badge badge-live">{portfolio.open_positions} Positions Open</span>
           </div>
         </div>
       </div>
 
       {/* KPI row */}
       <div className="grid grid-4 gap-4" style={{ marginBottom: 'var(--sp-6)' }}>
-        <MetricCard label="Portfolio Equity" value="$104,287.50" delta={4.29} deltaLabel="all time" icon={DollarSign} color="var(--accent-cyan)" />
-        <MetricCard label="Daily P&L" value="+$1,842.30" delta={1.8} deltaLabel="today" icon={TrendingUp} color="var(--signal-buy)" />
+        <MetricCard label="Portfolio Equity" value={`$${portfolio.equity.toLocaleString()}`} delta={portfolio.daily_pnl_pct} deltaLabel="today" icon={DollarSign} color="var(--accent-cyan)" />
+        <MetricCard label="Daily P&L" value={`${portfolio.daily_pnl >= 0 ? '+' : ''}$${Math.abs(portfolio.daily_pnl).toLocaleString()}`} delta={portfolio.daily_pnl_pct} deltaLabel="today" icon={portfolio.daily_pnl >= 0 ? TrendingUp : TrendingDown} color={portfolio.daily_pnl >= 0 ? "var(--signal-buy)" : "var(--signal-sell)"} />
         <MetricCard label="Win Rate (30d)" value="63.4%" delta={2.1} deltaLabel="vs last month" icon={Target} color="var(--accent-purple)" />
         <MetricCard label="Sharpe Ratio" value="1.87" delta={0.12} deltaLabel="vs baseline" icon={Activity} color="var(--accent-gold)" />
       </div>
@@ -274,6 +285,9 @@ export default function Overview() {
             <div style={{ fontSize: '10px', color: 'var(--text-muted)' }}>No circuit breakers active · News blackout: clear</div>
           </div>
         </div>
+
+        {/* Trading Universe */}
+        <TradingUniverse />
       </div>
 
       {/* Equity curve */}
@@ -318,9 +332,9 @@ export default function Overview() {
         <div className="card-elevated" style={{ padding: 'var(--sp-5)' }}>
           <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: 'var(--sp-4)' }}>
             <div style={{ fontSize: 'var(--text-xs)', color: 'var(--text-muted)', textTransform: 'uppercase', letterSpacing: '0.8px' }}>Open Positions</div>
-            <span className="badge badge-live">3 Active</span>
+            <span className="badge badge-live">{positions.length} Active</span>
           </div>
-          <PositionsTable prices={prices} />
+          <PositionsTable prices={prices} positions={positions} />
         </div>
 
         {/* Signal feed */}

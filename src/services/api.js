@@ -17,9 +17,13 @@ async function request(path, options = {}) {
 export const api = {
   /* Portfolio */
   getPortfolio:  ()            => request('/api/portfolio'),
-  /* Market */
+  getPositions:  ()            => request('/api/portfolio/positions'),
+  /* Market & Universe */
   getPrices:     ()            => request('/api/market/prices'),
   getOHLCV:      (sym, n=100) => request(`/api/market/ohlcv/${sym}?bars=${n}`),
+  getUniverse:   ()            => request('/api/market/universe'),
+  addToUniverse: (sym)         => request(`/api/market/universe/${sym}`, { method: 'POST' }),
+  removeFromUniverse: (sym)    => request(`/api/market/universe/${sym}`, { method: 'DELETE' }),
   /* Signals */
   getSignals:    (limit=20)    => request(`/api/signals?limit=${limit}`),
   /* Risk */

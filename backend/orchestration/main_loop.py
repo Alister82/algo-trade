@@ -32,7 +32,7 @@ class TradingLoop:
     """
 
     def __init__(self, symbols: list[str], interval_seconds: int = 300):
-        self.symbols  = symbols
+        self.symbols  = set(symbols)
         self.interval = interval_seconds
         self.running  = False
         self.cycle    = 0
@@ -40,6 +40,24 @@ class TradingLoop:
 
         # Per-symbol price cache for WebSocket broadcasting
         self._prices: dict[str, float] = {}
+
+    def add_symbol(self, symbol: str) -> bool:
+        """Add a symbol to the trading loop. Returns True if added."""
+        sym = symbol.upper()
+        if sym not in self.symbols:
+            self.symbols.add(sym)
+            logger.info(f"Added {sym} to TradingLoop")
+            return True
+        return False
+
+    def remove_symbol(self, symbol: str) -> bool:
+        """Remove a symbol from the trading loop. Returns True if removed."""
+        sym = symbol.upper()
+        if sym in self.symbols:
+            self.symbols.remove(sym)
+            logger.info(f"Removed {sym} from TradingLoop")
+            return True
+        return False
 
     # ── Public control ──────────────────────────────────────────
     async def start(self):
@@ -72,7 +90,7 @@ class TradingLoop:
             "running":    self.running,
             "cycle":      self.cycle,
             "interval":   self.interval,
-            "symbols":    self.symbols,
+            "symbols":    list(self.symbols),
             "last_cycle": self.last_cycle.isoformat() if self.last_cycle else None,
         }
 

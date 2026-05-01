@@ -8,10 +8,6 @@ import RiskEngine from './pages/RiskEngine'
 import Execution from './pages/Execution'
 import Backtesting from './pages/Backtesting'
 import Sentiment from './pages/Sentiment'
-import TechStack from './pages/TechStack'
-import Research from './pages/Research'
-import Roadmap from './pages/Roadmap'
-
 export default function App() {
   return (
     <BrowserRouter>
@@ -28,9 +24,6 @@ export default function App() {
               <Route path="/execution"   element={<Execution />} />
               <Route path="/backtesting" element={<Backtesting />} />
               <Route path="/sentiment"   element={<Sentiment />} />
-              <Route path="/stack"       element={<TechStack />} />
-              <Route path="/research"    element={<Research />} />
-              <Route path="/roadmap"     element={<Roadmap />} />
             </Routes>
           </main>
         </div>

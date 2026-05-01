@@ -4,7 +4,7 @@
  */
 import { useState, useEffect } from 'react'
 import { useWsEvent } from '../../hooks/useWebSocket'
-import { generateSignal } from '../../utils/mockData'
+import { useWsEvent } from '../../hooks/useWebSocket'
 import { fmt } from '../../utils/formatters'
 import { signalColor, confidenceColor } from '../../utils/colors'
 import StatusBadge from '../common/StatusBadge'
@@ -47,7 +47,7 @@ function SignalItem({ signal, isNew }) {
 }
 
 export default function SignalFeed({ maxItems = 20 }) {
-  const [signals,    setSignals]    = useState(() => Array.from({ length: 8 }, generateSignal))
+  const [signals,    setSignals]    = useState([])
   const [newSignalId, setNewSignalId] = useState(null)
 
   // Real WS feed
@@ -56,17 +56,6 @@ export default function SignalFeed({ maxItems = 20 }) {
     setNewSignalId(data.id)
     setTimeout(() => setNewSignalId(null), 1200)
   }, [])
-
-  // Simulated feed (when WS offline)
-  useEffect(() => {
-    const t = setInterval(() => {
-      const sig = generateSignal()
-      setSignals(prev => [sig, ...prev.slice(0, maxItems - 1)])
-      setNewSignalId(sig.id)
-      setTimeout(() => setNewSignalId(null), 1200)
-    }, 4500)
-    return () => clearInterval(t)
-  }, [maxItems])
 
   return (
     <div className="card-elevated" style={{ overflow: 'hidden' }}>

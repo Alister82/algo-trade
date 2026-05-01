@@ -15,9 +15,6 @@ const navSections = [
   { id: 'execution',   label: 'Execution',        icon: PlayCircle,      color: '#FFD700', path: '/execution' },
   { id: 'backtesting', label: 'Backtesting',      icon: BarChart3,       color: '#FF4B6E', path: '/backtesting' },
   { id: 'sentiment',   label: 'Sentiment / NLP',  icon: MessageSquare,   color: '#FF9500', path: '/sentiment' },
-  { id: 'stack',       label: 'Tech Stack',       icon: Layers,          color: '#00D4FF', path: '/stack' },
-  { id: 'research',    label: 'PhD Research',     icon: BookOpen,        color: '#A259FF', path: '/research' },
-  { id: 'roadmap',     label: 'Roadmap',          icon: Calendar,        color: '#00FF9F', path: '/roadmap' },
 ]
 
 function MiniTicker() {
